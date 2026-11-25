@@ -20,7 +20,7 @@ export class Api {
   }
 
   getInitialCards() {
-    return fetch(`${this._baseUrl}/users/cards`, {
+    return fetch(`${this._baseUrl}/cards`, {
       headers: this._headers,
     }).then(this._handleResponse);
   }
@@ -40,4 +40,17 @@ export class Api {
     }).then(this._handleResponse);
   }
 }
+//.
+
 //PATCH https://around-api.pt-br.tripleten-services.com/v1/users/me
+
+// API TESTER
+// fetch("https://around-api.pt-br.tripleten-services.com/v1/users/me", {
+//   headers: {
+//     authorization: "a670e961-7d6f-4ab2-9fe6-69988c86079d",
+//   },
+// })
+//   .then((res) => res.json())
+//   .then((result) => {
+//     console.log(result);
+//   });
