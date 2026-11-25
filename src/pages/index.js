@@ -1,4 +1,5 @@
 //1.Imports
+import { Api } from "../components/Api.js";
 import { Card } from "../components/Card.js";
 import { FormValidator } from "../components/FormValidator.js";
 import { Popup, PopupWithImage, PopupWithForm } from "../components/Popup.js";
@@ -100,3 +101,72 @@ editProfileBtn.addEventListener("click", () => {
   editValidator.resetValidation();
   editProfile.open();
 });
+
+//6. API's
+const api = new Api({
+  baseUrl: "https://around-api.pt-br.tripleten-services.com/v1",
+  headers: {
+    authorization: "a670e961-7d6f-4ab2-9fe6-69988c86079d",
+    "Content-Type": "application/json",
+    //method não precisa ser declarado porque é GET por padrão
+  },
+});
+
+//const username = document.querySelector("username do perfil");
+// api
+//   .getUser()
+//   .then((result) => {
+//     console.log(result);
+//     //username.textContent = result.name;
+//   })
+//   .catch((err) => {
+//     console.log(err);
+//   });
+
+// // CARDSS
+
+// api
+//   .getInitialCards()
+//   .then((result) => {
+//     console.log(result);
+//   })
+//   .catch((err) => {
+//     console.log(err);
+//   });
+const cardTemplate = document.querySelector("#card-template").content;
+const cardsList = document.querySelector(".cards__list");
+api
+  .getInitialData()
+  .then(([userData, InitialCards]) => {
+    (console.log(userData), console.log(InitialCards));
+    //username.textContent = userData.name; trocar o nome do usuario
+
+    //Pegou o template pra usar as imagens dos cards
+    initialCards.forEach((card) => {
+      const newCard = cardTemplate.querySelector(".card").cloneNode(true);
+      const cardImage = newCard.querySelector(".card__image");
+      const cardTitle = newCard.querySelector(".card__title");
+      cardImage.src = card.link;
+      cardImage.alt = card.name;
+      cardTitle.textContent = card.name;
+      cardsList.append(newCard);
+    });
+  })
+  .catch((err) => {
+    console.log(err);
+  });
+
+//precisa colocar pra importar a API ANTES DE TUDO
+
+api
+  .setUserInfo(usernameInput.value, aboutInput.value)
+  .then((userData) => {
+    console.log(userData);
+    username.textContent = userData.name;
+    about.textContent = userData.about;
+  })
+  .catch((err) => {
+    console.log(err);
+  });
+
+//precisa ser chamado no formulario de salvar popup
