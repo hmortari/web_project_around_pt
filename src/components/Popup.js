@@ -62,6 +62,8 @@ class PopupWithForm extends Popup {
     this._formElement = this._popup.querySelector(".popup__form");
     this._formInputs = this._formElement.querySelectorAll(".popup__input");
     this._formSubmit = formSubmit;
+    this._submitBtn = this._formElement.querySelector(".popup__button");
+    this._submitBtnText = this._submitBtn.textContent;
   }
 
   _getInputValues() {
@@ -89,8 +91,20 @@ class PopupWithForm extends Popup {
 
     this._formElement.addEventListener("submit", (evt) => {
       evt.preventDefault();
+
       const inputList = this._getInputValues();
-      this._formSubmit(inputList);
+      //Formatar o botão e deixa ele bloqueado
+      this._submitBtn.disabled = true;
+      this._submitBtn.textContent = "Salvando...";
+      this._formSubmit(inputList)
+        .catch((err) => {
+          console.log(err);
+        })
+        .finally(() => {
+          //Formatar o botão e deixa ele bloqueado
+          this._submitBtn.disabled = false;
+          this._submitBtn.textContent = this._submitBtnText;
+        });
     });
   }
 }

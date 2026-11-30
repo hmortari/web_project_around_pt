@@ -29,13 +29,13 @@ export class Api {
     return Promise.all([this.getUser(), this.getInitialCards()]);
   }
 
-  setUserInfo() {
+  setUserInfo(formData) {
     return fetch(`${this._baseUrl}/users/me`, {
       method: "PATCH",
       headers: this._headers,
       body: JSON.stringify({
-        name: "Marie Skłodowska Curie",
-        about: "Profissional de Física e Profissional de Química",
+        name: formData.name,
+        about: formData.about,
       }),
     }).then(this._handleResponse);
   }

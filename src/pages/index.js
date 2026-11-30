@@ -128,8 +128,26 @@ function createCard(data) {
 //Edit Profile Popup
 //Cria o popup e renderiza as informações
 const editProfile = new PopupWithForm("#edit-popup", (formData) => {
-  profileData.setUserInfo(formData);
-  editProfile.close();
+  return (
+    api
+      //So formata os dados de job=about que é o que a API recebe
+      .setUserInfo({
+        name: formData.name,
+        about: formData.job,
+      })
+      .then((userData) => {
+        profileData.setUserInfo({
+          name: userData.name,
+          job: userData.about,
+        });
+
+        editProfile.close();
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+  );
+  console.log(formData.name, formData.job);
 });
 
 editProfile.setEventListeners();
@@ -143,7 +161,7 @@ const newCardPop = new PopupWithForm("#new-card-popup", (data) => {
     link: data.link,
   };
 
-  api
+  return api
     .addCard(cardData.name, cardData.link)
     .then((savedcard) => {
       const cardElement = createCard(savedcard);
@@ -186,15 +204,19 @@ editProfileBtn.addEventListener("click", () => {
 
 const avatarEdit = new PopupWithForm("#edit-avatar-popup", (formData) => {
   console.log("FORMULÁRIO RECEBIDO", formData);
-  api
+
+  return api
     .setUserAvatar(formData.avatar)
-    .then()
+    .then((userData) => {
+      avatarIcon.src = userData.avatar;
+
+      avatarEdit.close();
+
+      console.log("Dados Validados,popup fechado");
+    })
     .catch((err) => {
       console.log(err);
     });
-  avatarIcon.src = formData.avatar;
-  avatarEdit.close();
-  console.log("Dados Validados,popup fechado");
 });
 
 avatarEdit.setEventListeners();
