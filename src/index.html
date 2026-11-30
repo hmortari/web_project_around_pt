@@ -19,18 +19,22 @@
       </header>
       <main class="content">
         <section class="profile page__section">
-          <img class="profile__image" src="" alt="Avatar" />
-          <!-- <img class="profile__image" src="./images/avatar.jpg" alt="Avatar" /> -->
+          <div class="profile__avatar">
+            <img class="profile__image" src="" alt="Avatar" />
+            <button
+              aria-label="Editar Foto do perfil"
+              class="profile__avatar-editBtn"
+              type="button"
+            ></button>
+          </div>
           <div class="profile__info">
             <h1 class="profile__title"></h1>
-            <!-- <h1 class="profile__title">Jacques Cousteau</h1> -->
             <button
               aria-label="Editar perfil"
               class="profile__edit-button"
               type="button"
             ></button>
             <p class="profile__description"></p>
-            <!-- <p class="profile__description">Explorador</p> -->
           </div>
           <button
             aria-label="Adicionar cartão"
@@ -97,6 +101,28 @@
           </form>
         </div>
       </div>
+      <div class="popup" id="edit-avatar-popup">
+        <div class="popup__content">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Alterar a foto do perfil</h3>
+          <form class="popup__form" id="edit-avatar-form">
+            <input
+              class="popup__input popup__input_type_url"
+              name="avatar"
+              placeholder="Link da Imagem"
+              type="url"
+              required
+            />
+
+            <span class="popup__error"></span>
+            <button class="button popup__button" type="submit">Salvar</button>
+          </form>
+        </div>
+      </div>
       <div class="popup" id="new-card-popup">
         <div class="popup__content">
           <button
@@ -139,6 +165,19 @@
           ></button>
           <img alt="" class="popup__image" src="#" />
           <p class="popup__caption"></p>
+        </div>
+      </div>
+      <div class="popup" id="deleteCard-popup">
+        <div class="popup__content">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Tem Certeza?</h3>
+          <form class="popup__form" id="delete-card-form">
+            <button class="button popup__button" type="submit">Sim</button>
+          </form>
         </div>
       </div>
     </div>

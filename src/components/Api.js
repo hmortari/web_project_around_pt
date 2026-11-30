@@ -39,6 +39,44 @@ export class Api {
       }),
     }).then(this._handleResponse);
   }
+
+  setUserAvatar(userAvatar) {
+    return fetch(`${this._baseUrl}/users/me/avatar`, {
+      method: "PATCH",
+      headers: this._headers,
+      body: JSON.stringify({
+        avatar: userAvatar, //URL QUE O USER VAI COLOCAR NO POPUP
+      }),
+    }).then(this._handleResponse);
+  }
+
+  addCard(name, link) {
+    return fetch(`${this._baseUrl}/cards`, {
+      method: "POST",
+      headers: this._headers,
+      body: JSON.stringify({
+        name,
+        link,
+      }),
+    }).then(this._handleResponse);
+  }
+
+  deleteCard(cardId) {
+    return fetch(`${this._baseUrl}/cards/${cardId}`, {
+      method: "DELETE",
+      headers: this._headers,
+    }).then(this._handleResponse);
+  }
+
+  likedCard(cardId, isLiked) {
+    return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
+      method: isLiked ? "PUT" : "DELETE",
+      headers: this._headers,
+    }).then(this._handleResponse);
+
+    //    PUT https://around-api.pt-br.tripleten-services.com/v1/cards/:cardId/likes
+    // DELETE https://around-api.pt-br.tripleten-services.com/v1/cards/:cardId/likes
+  }
 }
 //.
 

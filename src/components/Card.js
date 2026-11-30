@@ -1,11 +1,19 @@
 //Classe do Card refatorada
 class Card {
-  constructor(data, templateSelector, handleImageClick) {
-    const { name = "Sem Nome", link = "Sem Link" } = data;
-    this._name = name;
-    this._link = link;
+  constructor(
+    data,
+    templateSelector,
+    handleImageClick,
+    handleDeleteClick,
+    handleLikeClick,
+  ) {
+    this._data = data;
+    this._name = data.name;
+    this._link = data.link;
     this._templateSelector = templateSelector;
     this._handleImageClick = handleImageClick;
+    this._handleDeleteClickCallback = handleDeleteClick;
+    this._handleLikedClickCallback = handleLikeClick;
   }
 
   //Template
@@ -18,10 +26,18 @@ class Card {
 
   //Handler's
   _handleLikedClick() {
-    this._likeBtn.classList.toggle("card__like-button_is-active");
+    this._data.isLiked = !this._data.isLiked;
+
+    this._likeBtn.classList.toggle(
+      "card__like-button_is-active",
+      this._data.isLiked,
+      console.log("Card like status:", this._data.isLiked),
+    );
+    this._handleLikedClickCallback(this._data._id, this._data.isLiked);
   }
   _handleDeleteClick() {
-    this._element.remove();
+    //console.log("HandleDeleteClick foi clicado!");
+    this._handleDeleteClickCallback(this._data._id, this._element);
   }
 
   //Event Listeners
@@ -43,6 +59,10 @@ class Card {
     this._cardTitle.textContent = this._name;
     this._cardImage.src = this._link;
     this._cardImage.alt = this._name;
+    this._likeBtn.classList.toggle(
+      "card__like-button_is-active",
+      this._data.isLiked,
+    );
 
     this._setEventListeners();
 

@@ -1,7 +1,12 @@
 //1.Imports
 import { Card } from "../components/Card.js";
 import { FormValidator } from "../components/FormValidator.js";
-import { Popup, PopupWithImage, PopupWithForm } from "../components/Popup.js";
+import {
+  Popup,
+  PopupWithImage,
+  PopupWithForm,
+  PopupWithConfirmation,
+} from "../components/Popup.js";
 import { Section } from "../components/Section.js";
 import { UserInfo } from "../components/UserInfo.js";
 import { validationConfig } from "../utils/constants.js";
@@ -14,10 +19,12 @@ const avatarIcon = document.querySelector(`.profile__image`);
 const cardsContainer = document.querySelector(".cards__list");
 //Botões para iniciar ações
 const editProfileBtn = document.querySelector(".profile__edit-button");
+const avatarEditBtn = document.querySelector(".profile__avatar-editBtn");
 const newCardBtn = document.querySelector(".profile__add-button");
 //Elementos de Formulario
 const editFormElement = document.querySelector("#edit-profile-form");
 const newCardFormElement = document.querySelector("#new-card-form");
+let section;
 
 //3. Instancias de Classes
 //Definir onde pegar as informações de perfil
@@ -39,7 +46,6 @@ const api = new Api({
 api
   .getInitialData()
   .then(([userData, initialCards]) => {
-    (console.log(userData), console.log(initialCards));
     //Dados do User
     profileData.setUserInfo({
       name: userData.name,
@@ -48,7 +54,7 @@ api
     avatarIcon.src = userData.avatar;
 
     //Dados dos Cards
-    const section = new Section(
+    section = new Section(
       {
         items: initialCards,
         renderer: (item) => {
@@ -67,17 +73,55 @@ api
     console.log(err);
   });
 
+let selectedCardId = null;
+let selectedCardElement = null;
+
 //Image Popup
 const imagePop = new PopupWithImage("#image-popup");
 imagePop.setEventListeners();
 function handleImageClick(name, link) {
   imagePop.open(name, link);
 }
+function handleDeleteClick(cardId, cardElement) {
+  selectedCardId = cardId;
+  selectedCardElement = cardElement;
+  //console.log("Card ID to delete:", selectedCardId);
+  deleteCardPop.open();
+}
+function deleteCard() {
+  api
+    .deleteCard(selectedCardId)
+    .then(() => {
+      selectedCardElement.remove();
+      deleteCardPop.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+}
 
-//Construtores
+//Delete Card Popup
+const deleteCardPop = new PopupWithConfirmation(
+  "#deleteCard-popup",
+  deleteCard,
+);
+deleteCardPop.setEventListeners();
+
+function handleLikeClick(cardId, isLiked) {
+  api.likedCard(cardId, isLiked).catch((err) => {
+    console.log(err);
+  });
+}
+
 //Cria um card a partid de "data" e Renderiza.
 function createCard(data) {
-  const card = new Card(data, "#card-template", handleImageClick);
+  const card = new Card(
+    data,
+    "#card-template",
+    handleImageClick,
+    handleDeleteClick,
+    handleLikeClick,
+  );
   return card.generateCard();
 }
 
@@ -93,14 +137,24 @@ editProfile.setEventListeners();
 //New Card Popup
 const newCardPop = new PopupWithForm("#new-card-popup", (data) => {
   //cardData serve para "formatar" o nome que vem do form pro que eu defini
+  console.log("FORMULÁRIO ENVIADO", data);
   const cardData = {
     name: data["place-name"],
     link: data.link,
   };
 
-  const cardElement = createCard(cardData);
-  section.addItem(cardElement);
-  newCardPop.close();
+  api
+    .addCard(cardData.name, cardData.link)
+    .then((savedcard) => {
+      const cardElement = createCard(savedcard);
+
+      section.addItem(cardElement);
+
+      newCardPop.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
 });
 
 newCardPop.setEventListeners();
@@ -130,38 +184,23 @@ editProfileBtn.addEventListener("click", () => {
   editProfile.open();
 });
 
-// api
-//   .getUser()
-//   .then((result) => {
-//     console.log(result);
-//     //username.textContent = result.name;
-//   })
-//   .catch((err) => {
-//     console.log(err);
-//   });
+const avatarEdit = new PopupWithForm("#edit-avatar-popup", (formData) => {
+  console.log("FORMULÁRIO RECEBIDO", formData);
+  api
+    .setUserAvatar(formData.avatar)
+    .then()
+    .catch((err) => {
+      console.log(err);
+    });
+  avatarIcon.src = formData.avatar;
+  avatarEdit.close();
+  console.log("Dados Validados,popup fechado");
+});
 
-// // CARDSS
-
-// api
-//   .getInitialCards()
-//   .then((result) => {
-//     console.log(result);
-//   })
-//   .catch((err) => {
-//     console.log(err);
-//   });
-
-//precisa colocar pra importar a API ANTES DE TUDO
-
-// api
-//   .setUserInfo(usernameInput.value, aboutInput.value)
-//   .then((userData) => {
-//     console.log(userData);
-//     username.textContent = userData.name;
-//     about.textContent = userData.about;
-//   })
-//   .catch((err) => {
-//     console.log(err);
-//   });
-
-//precisa ser chamado no formulario de salvar popup
+avatarEdit.setEventListeners();
+avatarEditBtn.addEventListener("click", () => {
+  //Pega as infos e coloca no placeholder
+  avatarEdit.setInputValues({ avatar: avatarIcon.src });
+  avatarEdit.open();
+  console.log("Avatar Edit foi aberto!");
+});
