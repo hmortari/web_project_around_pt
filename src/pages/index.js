@@ -15,6 +15,7 @@ import { Api } from "../components/Api.js";
 //2. Seletores
 //Avatar Icon
 const avatarIcon = document.querySelector(`.profile__image`);
+
 //Cards Container
 const cardsContainer = document.querySelector(".cards__list");
 //Botões para iniciar ações
@@ -23,6 +24,7 @@ const avatarEditBtn = document.querySelector(".profile__avatar-editBtn");
 const newCardBtn = document.querySelector(".profile__add-button");
 //Elementos de Formulario
 const editFormElement = document.querySelector("#edit-profile-form");
+const avatarFormElement = document.querySelector("#edit-avatar-form");
 const newCardFormElement = document.querySelector("#new-card-form");
 let section;
 
@@ -188,6 +190,9 @@ const newCardValidator = new FormValidator(
 );
 newCardValidator.setEventListeners();
 
+const avatarValidation = new FormValidator(validationConfig, avatarFormElement);
+avatarValidation.setEventListeners();
+
 //5. Inicialização (render)
 newCardBtn.addEventListener("click", () => {
   newCardValidator.resetValidation();
@@ -223,6 +228,7 @@ avatarEdit.setEventListeners();
 avatarEditBtn.addEventListener("click", () => {
   //Pega as infos e coloca no placeholder
   avatarEdit.setInputValues({ avatar: avatarIcon.src });
+  avatarValidation.resetValidation();
   avatarEdit.open();
   console.log("Avatar Edit foi aberto!");
 });
